@@ -1,5 +1,6 @@
 <html><body>
-<!--StartFragment--><markdown-accessiblity-table data-catalyst="">
+<!--StartFragment--><div class="markdown-heading" dir="auto"><h2 tabindex="-1" class="heading-element" dir="auto">Part 1 — Hardware</h2><a id="user-content-part-1--hardware" class="anchor" aria-label="Permalink: Part 1 — Hardware" href="https://github.com/fp581/TrueNAS-SCALE-Home-Media-Server/blob/main/guide.md#part-1--hardware"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"></svg></a></div>
+<markdown-accessiblity-table data-catalyst="">
 Component | Role in this build
 -- | --
 Intel Core i5-13500 (LGA1700) | CPU with UHD 770 iGPU for hardware video transcoding  (Quick Sync). 14 cores (6P+8E), 65 W TDP. The i5-12500 is a fine cheaper  alternative on the same socket.
