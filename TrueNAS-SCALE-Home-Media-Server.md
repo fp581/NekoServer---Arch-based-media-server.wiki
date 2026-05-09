@@ -1,6 +1,25 @@
-# TrueNAS SCALE Home Media Server — Complete Guide **Beta**
+<html><body>
+<!--StartFragment--><html><head></head><body><h1>TrueNAS SCALE Home Media Server — Complete Guide</h1>
+<p><strong>Version: Beta</strong> · Real-Debrid · ZFS · Tailscale · Self-Healing · Remote Access</p>
+<p><em>Jellyfin · Navidrome · Immich · Sonarr · Radarr · Lidarr · Bazarr · Seerr</em>
+<em>Intel Core Ultra 5 225 · Netanya, Israel</em></p>
+<hr>
+<h2>What You Will Have When You Finish</h2>
 
-**Version: Beta** · Real-Debrid · ZFS · Tailscale · Self-Healing · Remote Access
+  |  
+-- | --
+🎬 Movies & TV | Phase 1: Seerr → qBittorrent → Jellyfin via local download. Phase 2: Jellyfin also browses your existing Real-Debrid library through Zurg/rclone.
+🎵 Music | Add an artist once in Lidarr, every album downloads and appears in Symfonium or Substreamer on your phone.
+📷 Photos | Phone photos back up automatically on WiFi. AI face and object search. Your private Google Photos.
+🌍 Remote access | All apps reachable from anywhere via Tailscale. No port forwarding, no domain name needed.
+🛡️ Self-healing | ZFS snapshots, nightly config backups, virus scanning, health checks. Resilient to drive failure.
+📱 Plays on | Phone, Apple TV, Samsung, Android TV, Fire TV, Roku, Chromecast, any web browser.
+
+</body></html><!--EndFragment-->
+</body>
+</html># TrueNAS SCALE Home Media Server — Complete Guide
+
+**Version: Final Edition** · Real-Debrid · ZFS · Tailscale · Self-Healing · Remote Access
 
 *Jellyfin · Navidrome · Immich · Sonarr · Radarr · Lidarr · Bazarr · Seerr*
 *Intel Core Ultra 5 225 · Netanya, Israel*
@@ -69,7 +88,7 @@ Before touching any hardware, understand the complete picture. This is a server 
 
 ## What Is Real-Debrid?
 
-Real-Debrid costs about €4/month. Sign up at [real-debrid.com](https://real-debrid.com).
+Real-Debrid costs about €4/month. Sign up at [[real-debrid.com](https://real-debrid.com/)](https://real-debrid.com).
 
 - Real-Debrid has cached millions of movies and TV shows on fast servers
 - When a movie is already in your Real-Debrid library, Zurg/rclone can expose it to Jellyfin almost instantly
@@ -144,8 +163,8 @@ This part installs the operating system onto SSD 1. You need a keyboard, monitor
 
 ## Step 2.1 — Create the USB Installer
 
-1. Download **balenaEtcher** for free from [balena.io/etcher](https://balena.io/etcher)
-2. Download the latest **TrueNAS SCALE ISO** from [truenas.com/truenas-scale](https://truenas.com/truenas-scale) (about 1.5 GB). Use TrueNAS SCALE 24.10 or newer for best Intel Arc iGPU support.
+1. Download **balenaEtcher** for free from [[balena.io/etcher](https://balena.io/etcher)](https://balena.io/etcher)
+2. Download the latest **TrueNAS SCALE ISO** from [[truenas.com/truenas-scale](https://truenas.com/truenas-scale)](https://truenas.com/truenas-scale) (about 1.5 GB). Use TrueNAS SCALE 24.10 or newer for best Intel Arc iGPU support.
 3. Open balenaEtcher → Flash from file → select ISO → Select target → your USB drive → Flash. Wait ~5 minutes then safely eject.
 
 > [!WARNING]
@@ -380,8 +399,8 @@ Install Tailscale before anything else. It gives you a secure private tunnel fro
 
 ## Step 5.1 — Create a Tailscale Account and Auth Key
 
-1. Go to [tailscale.com](https://tailscale.com) and create a free account.
-2. Go to [tailscale.com/settings/keys](https://tailscale.com/settings/keys) → **Generate auth key**.
+1. Go to [[tailscale.com](https://tailscale.com/)](https://tailscale.com) and create a free account.
+2. Go to [[tailscale.com/settings/keys](https://tailscale.com/settings/keys)](https://tailscale.com/settings/keys) → **Generate auth key**.
 3. Set: **Reusable** and expiry **No expiry**.
 
 > [!WARNING]
@@ -399,7 +418,7 @@ Install Tailscale before anything else. It gives you a secure private tunnel fro
 > [!WARNING]
 > **Before deleting `/mnt/apps/appdata/tailscale` or doing a "fresh start" migration:**
 >
-> First go to [tailscale.com/admin/machines](https://tailscale.com/admin/machines) and **delete the old `truenas-nas` entry** from the admin console. If you do not do this first, the new container will try to register the same hostname and either fail to authenticate or create a duplicate "truenas-nas (1)" machine. The non-expiring key will still work for re-authentication after deletion.
+> First go to [[tailscale.com/admin/machines](https://tailscale.com/admin/machines)](https://tailscale.com/admin/machines) and **delete the old `truenas-nas` entry** from the admin console. If you do not do this first, the new container will try to register the same hostname and either fail to authenticate or create a duplicate "truenas-nas (1)" machine. The non-expiring key will still work for re-authentication after deletion.
 
 ## Step 5.2 — Connect Your Phone
 
@@ -409,14 +428,14 @@ Install Tailscale before anything else. It gives you a secure private tunnel fro
 
 ## Step 5.3 — Enable MagicDNS (Recommended)
 
-1. Go to [tailscale.com/admin/dns](https://tailscale.com/admin/dns).
+1. Go to [[tailscale.com/admin/dns](https://tailscale.com/admin/dns)](https://tailscale.com/admin/dns).
 2. Click **Enable MagicDNS**. Your NAS will be reachable as `truenas-nas` instead of a number like `100.64.12.34`.
 
 ## Step 5.4 — Enable Subnet Routing (Optional)
 
 Subnet routing lets you reach **any device on your home network** (router admin page, printers, smart home hubs) from anywhere via the same Tailscale tunnel.
 
-1. Go to [tailscale.com/admin/machines](https://tailscale.com/admin/machines) → find `truenas-nas` → ⋮ menu → **Edit Route Settings**.
+1. Go to [[tailscale.com/admin/machines](https://tailscale.com/admin/machines)](https://tailscale.com/admin/machines) → find `truenas-nas` → ⋮ menu → **Edit Route Settings**.
 2. In TrueNAS Shell, tell the Tailscale container to advertise your home LAN:
 ```bash
 docker exec tailscale tailscale up --advertise-routes=192.168.1.0/24
@@ -477,6 +496,10 @@ DB_PASSWORD="ChangeMe_DB456"
 REDIS_HOSTNAME="immich-redis"
 
 IMMICH_MACHINE_LEARNING_GPU_ACCELERATION=openvino
+# Pin Immich to a specific version so server and ML image are always in sync.
+# Use "release" for the latest stable, or a version tag like "v1.135.3".
+# Both images must be the same version — see the version note in Part 6.3.
+IMMICH_VERSION=release
 
 WAIT_FOR_RD="0"
 
@@ -493,12 +516,13 @@ ND_TRANSCODINGCACHESIZE="2GB"
 
 | Variable | What to put here | Where to find it |
 |---|---|---|
-| `TZ` | Your timezone, e.g. `Asia/Jerusalem` | [List of tz database time zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) |
+| `TZ` | Your timezone, e.g. `Asia/Jerusalem` | [[List of tz database time zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) |
 | `RENDER_GID` | **The number from Step 4 — do not leave blank.** Re-check after every TrueNAS update. | Run: `getent group render \| cut -d: -f3` |
 | `TS_AUTHKEY` | Your Tailscale auth key | From tailscale.com/settings/keys — starts with `tskey-auth-k...` |
 | `QBIT_PASSWORD` | A strong password for qBittorrent | You choose — 12+ characters |
 | `IMMICH_DB_PASS` + `POSTGRES_PASSWORD` + `DB_PASSWORD` | **One strong password for all three** | You choose — all three must be identical or Immich breaks |
 | `IMMICH_MACHINE_LEARNING_GPU_ACCELERATION` | Leave as `openvino` | Tells the Immich ML container to use Intel Arc for face/clip encoding |
+| `IMMICH_VERSION` | Leave as `release` for latest, or pin to e.g. `v1.135.3` | Must match the version used for all Immich images. See Part 6.3 warning. |
 | `USB_UUID` | Leave blank for now | Fill in Part 9 after plugging in a USB drive |
 | `WEBHOOK_URL` | Leave blank for now | Optional — fill in Part 12 for alerts |
 
@@ -737,11 +761,13 @@ services:
 
   # ── PHOTOS ─────────────────────────────────────────────────────────────
   immich-server:
-    image: ghcr.io/immich-app/immich-server:release
+    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-release}
     container_name: immich-server
     env_file: [/mnt/apps/scripts/config.env]
     devices: [/dev/dri:/dev/dri]
     group_add: ["${RENDER_GID:-107}"]
+    environment:
+      - IMMICH_MACHINE_LEARNING_URL=http://immich-machine-learning:3003
     volumes:
       - /mnt/tank/photos/library:/data
     ports: ["2283:2283"]
@@ -755,9 +781,12 @@ services:
     restart: unless-stopped
 
   immich-machine-learning:
-    image: ghcr.io/immich-app/immich-machine-learning:release-openvino
-    # release-openvino delegates face/clip encoding to the Intel Arc Xe cores
-    # instead of the CPU, making photo scanning significantly faster.
+    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-release}-openvino
+    # The -openvino variant bundles Intel OpenVINO runtime for hardware face/clip encoding.
+    # It must be the same version as immich-server. Both use IMMICH_VERSION from config.env.
+    # Example: if IMMICH_VERSION=v1.135.3, images become:
+    #   immich-server:v1.135.3
+    #   immich-machine-learning:v1.135.3-openvino
     container_name: immich-machine-learning
     env_file: [/mnt/apps/scripts/config.env]
     devices: [/dev/dri:/dev/dri]
@@ -797,11 +826,13 @@ services:
     container_name: seerr
     init: true
     user: "568:568"
+    # If Seerr fails to start, remove the user: line above — some image versions
+    # require root to initialise the /app/config directory on first run.
     env_file: [/mnt/apps/scripts/config.env]
     environment: [LOG_LEVEL=info, PORT=5055]
     volumes: ["/mnt/apps/appdata/seerr:/app/config"]
     healthcheck:
-      test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1
+      test: curl -sf http://localhost:5055/api/v1/settings/public > /dev/null || exit 1
       start_period: 20s
       timeout: 3s
       interval: 15s
@@ -850,29 +881,33 @@ include:
 8. Go to **Apps → Installed**. Confirm `media-stack` shows all containers as Running.
 
 > [!WARNING]
-> **Validate Immich versions before deployment.** Immich updates frequently and changes its compose shape, image tags, and environment variable names between major versions. Before running the stack:
+> **Validate Immich versions before deployment.** Immich updates frequently. Before running the stack:
 >
-> 1. Check the current official Immich compose at [immich.app/docs/install/docker-compose](https://immich.app/docs/install/docker-compose)
+> 1. Check the current official Immich compose at [[immich.app/docs/install/docker-compose](https://immich.app/docs/install/docker-compose)](https://immich.app/docs/install/docker-compose)
 > 2. Verify the `postgres` image tag matches what Immich currently recommends (`ghcr.io/immich-app/postgres:14-vectorchord...`)
-> 3. Verify the `immich-machine-learning` image tag is still valid (`release-openvino`)
-> 4. Check that `DB_HOSTNAME`, `DB_USERNAME`, `DB_DATABASE_NAME`, `DB_PASSWORD`, and `REDIS_HOSTNAME` are still the correct environment variable names
->
-> The versions in this guide were correct at time of writing. If Immich has released a major version since then, use the official compose as the source of truth and adapt the folder paths and network names from this guide.
+> 3. Check that `DB_HOSTNAME`, `DB_USERNAME`, `DB_DATABASE_NAME`, `DB_PASSWORD`, and `REDIS_HOSTNAME` are still the correct environment variable names
+> 4. Verify the OpenVINO ML image tag format (`vX.Y.Z-openvino`) is still valid for your version
 
 > [!NOTE]
-> **If TrueNAS complains about RENDER_GID:** Some TrueNAS YAML screens do not apply `config.env` substitutions at compose-time. If you see an error about `${RENDER_GID}`, replace those instances in the YAML with the actual number from `getent group render | cut -d: -f3`:
-> ```yaml
->     group_add: ["107"]   # replace 107 with your actual number
+> **`immich-server` and `immich-machine-learning` must be the same version.** They are separate images built from the same Immich source. If they diverge, API calls between them fail.
+>
+> This guide uses `IMMICH_VERSION` in `config.env` (default: `release`) so both always share the same tag:
 > ```
-> After any TrueNAS update, re-run `getent group render | cut -d: -f3` to verify the number has not changed.
-
-> [!NOTE]
-> **If you get a path conflict error when deploying:** The "Host Path Safety Checks" setting was removed in TrueNAS SCALE 24.04 (Dragonfish) and does not exist in 24.10 (Electric Eel) or later. If you see a deployment conflict, check the exact error message — it is likely a different issue.
+> immich-server:${IMMICH_VERSION:-release}
+> immich-machine-learning:${IMMICH_VERSION:-release}-openvino
+> ```
 >
-> If you share `/mnt/tank/data` via SMB for copying files from your PC, that is fine — SMB and Docker containers can safely share the same data folders.
-
-> [!NOTE]
-> **Zurg at first launch:** Zurg is already commented out in the compose above — leave it that way until Part 13, after you create the Zurg config. Then uncomment the Zurg service and redeploy.
+> **For production stability, pin a specific version** instead of `release`:
+> 1. Find the latest version at [[github.com/immich-app/immich/releases](https://github.com/immich-app/immich/releases)](https://github.com/immich-app/immich/releases)
+> 2. In `config.env`, set `IMMICH_VERSION=v1.135.3` (use the actual version number)
+> 3. To update: change the version, redeploy `media-stack` from TrueNAS Apps
+>
+> **To check current running versions:**
+> ```bash
+> docker inspect immich-server --format '{{.Config.Image}}'
+> docker inspect immich-machine-learning --format '{{.Config.Image}}'
+> # Both should show the same version number
+> ```
 
 ### Verify the Stack Started
 
@@ -897,9 +932,6 @@ Snapshots are save points. TrueNAS photographs your data automatically so you ca
 
 > [!WARNING]
 > Do **NOT** install `sanoid` via `apt-get` or any package manager on TrueNAS SCALE. It is unsupported and a system update can break or remove it. Use the built-in UI snapshots below.
-
-> [!IMPORTANT]
-> When creating each snapshot task, make sure to check the **Recursive** box. Without it, any sub-datasets you create later under `tank/data` or `apps/appdata` will not be included in snapshots and will be silently unprotected.
 
 ## Create Snapshot Tasks in TrueNAS UI
 
@@ -1175,7 +1207,7 @@ For each job: fill in Description, paste the Command exactly, set Run as User to
 Set up apps in this order. Each step builds on the previous one.
 
 > [!NOTE]
-> When the guide says "open qBittorrent", go to `http://[NAS-IP]:8090` in your browser. Replace `[NAS-IP]` with your actual server IP address, e.g. `192.168.1.50`. See the [Quick Reference table in Part 18](#part-18--quick-reference) for all app URLs.
+> When the guide says "open qBittorrent", go to `http://[NAS-IP]:8090` in your browser. Replace `[NAS-IP]` with your actual server IP address, e.g. `192.168.1.50`. See the [[Quick Reference table in Part 18](https://github.com/fp581/TrueNAS-SCALE-Home-Media-Server/wiki/TrueNAS-SCALE-Home-Media-Server/_edit#part-18--quick-reference)](#part-18--quick-reference) for all app URLs.
 
 ## 9.1 — qBittorrent
 
@@ -1224,8 +1256,8 @@ Many public torrent sites (1337x, EZTV, YTS) sit behind Cloudflare bot protectio
 | YTS | 25 | Search "YTS" → Test → Save | Good quality for movies |
 | 1337x | 25 | Search "1337x" → Test → Save → assign FlareSolverr proxy | General fallback |
 | EZTV | 25 | Search "EZTV" → Test → Save → assign FlareSolverr proxy | TV shows fallback |
-| Redacted (optional) | 10 | Requires account at [redacted.ch](https://redacted.ch) → enter credentials → Priority: 10 | Lossless FLAC music |
-| Orpheus (optional) | 10 | Requires account at [orpheus.network](https://orpheus.network) → Priority: 10 | Lossless FLAC music |
+| Redacted (optional) | 10 | Requires account at [[redacted.ch](https://redacted.ch/)](https://redacted.ch) → enter credentials → Priority: 10 | Lossless FLAC music |
+| Orpheus (optional) | 10 | Requires account at [[orpheus.network](https://orpheus.network/)](https://orpheus.network) → Priority: 10 | Lossless FLAC music |
 
 > [!IMPORTANT]
 > **Assign FlareSolverr to ALL public torrent indexers immediately** — do not wait for a 403 error. Cloudflare protection changes dynamically.
@@ -1284,7 +1316,7 @@ Follows artists and automatically downloads new albums and discographies.
 
 1. Open Lidarr at `http://[NAS-IP]:8686`. Same authentication setup.
 2. Same qBittorrent connection — Category: `music`
-3. Same Prowlarr sync.
+3. Connect to Prowlarr: In Lidarr, **Settings → General** → copy the **API Key**. Open Prowlarr → **Settings → Apps → + → Lidarr** → paste the Lidarr API key → Test → Save. Prowlarr now pushes all indexers to Lidarr automatically.
 4. Root folder: `/data/media/music`
 5. Naming: **Settings → Media Management:**
    - Artist folder: `{Artist Name}`
@@ -1306,10 +1338,10 @@ Follows artists and automatically downloads new albums and discographies.
 Automatically downloads subtitles for everything Sonarr and Radarr manage.
 
 1. Open Bazarr at `http://[NAS-IP]:6767`.
-2. **Settings → Sonarr → Enable** → Hostname: `sonarr`, Port: `8989` → paste API key from Sonarr → **Settings → General** → Test → Save.
-3. **Settings → Radarr → Enable** → Hostname: `radarr`, Port: `7878` → paste API key → Test → Save.
+2. **Settings → Sonarr → Enable** → Hostname: `sonarr`, Port: `8989` → paste API key (find it in Sonarr at **Settings → General**, copy the API Key field) → Test → Save.
+3. **Settings → Radarr → Enable** → Hostname: `radarr`, Port: `7878` → paste API key (find it in Radarr at **Settings → General**) → Test → Save.
 4. **Settings → Languages → +** → add your language → **+** → add `English` → Save.
-5. **Settings → Providers → + → OpenSubtitles.com** → register free at [opensubtitles.com](https://opensubtitles.com) → enter credentials → Save.
+5. **Settings → Providers → + → OpenSubtitles.com** → register free at [[opensubtitles.com](https://opensubtitles.com/)](https://opensubtitles.com) → enter credentials → Save.
 
 ## 9.7 — Jellyfin
 
@@ -1402,7 +1434,7 @@ A friendly request interface. Family members open Seerr, search for any movie or
 | TrueNAS | Credentials → Local Users → your user → Edit → Password |
 
 > [!TIP]
-> Use a different strong password for each app. [Bitwarden](https://bitwarden.com) (free) is an excellent password manager. A passphrase like `correct-horse-battery-staple` is both strong and memorable — 4+ words, 16+ characters.
+> Use a different strong password for each app. [[Bitwarden](https://bitwarden.com/)](https://bitwarden.com) (free) is an excellent password manager. A passphrase like `correct-horse-battery-staple` is both strong and memorable — 4+ words, 16+ characters.
 
 ---
 
@@ -1601,7 +1633,7 @@ curl -sf "$WEBHOOK_URL" -d "Test alert from NAS"
 
 ## What Is Real-Debrid (Quick Recap)
 
-Real-Debrid costs about €4/month. Sign up at [real-debrid.com](https://real-debrid.com). It is a cloud service that has cached many movies and TV shows. In this beginner guide, Zurg/rclone exposes items already in your Real-Debrid account as a separate Jellyfin library. Automatic Seerr-to-Debrid grabbing is an advanced add-on phase, not part of this stack.
+Real-Debrid costs about €4/month. Sign up at [[real-debrid.com](https://real-debrid.com/)](https://real-debrid.com). It is a cloud service that has cached many movies and TV shows. In this beginner guide, Zurg/rclone exposes items already in your Real-Debrid account as a separate Jellyfin library. Automatic Seerr-to-Debrid grabbing is an advanced add-on phase, not part of this stack.
 
 - Your NAS only needs outbound internet access to Real-Debrid — no public inbound ports needed
 - Get your API key at: **real-debrid.com/apitoken** (log in, go to that page, copy the long string)
@@ -1631,7 +1663,7 @@ directories:
     group: media
     only_show_the_biggest_file: true
     filters:
-      - regex: /.*/
+      - regex: ".*"
   tv:
     group_order: 20
     group: media
@@ -1679,9 +1711,22 @@ Zurg runs as a container. The rclone mount runs as a Post Init script so the fol
 
 ```bash
 nano /mnt/apps/scripts/docker-compose.yml
-# Find the # zurg: section and remove all # characters from the start of each line
+# Find the # zurg: section and remove the leading "# " from each service line.
+# Be careful: lines that have TWO # (like "#   # comment") should keep the inner
+# # intact — they become "    # comment" (valid YAML inline comment).
 # Press Ctrl+X → Y → Enter to save
 ```
+
+> [!TIP]
+> To uncomment exactly the Zurg block without manual editing mistakes, you can use this sed command instead of nano:
+> ```bash
+> # This removes the "# " prefix ONLY from lines inside the zurg service block.
+> # It correctly turns "#   # comment" lines into "    # comment" (stays a YAML comment).
+> sed -i '/^  # zurg:/,/^  #   logging: \*default-logging/{/^  # /s/^  # /  /}' \
+>   /mnt/apps/scripts/docker-compose.yml
+> # Verify the result looks correct before saving:
+> grep -A 20 '  zurg:' /mnt/apps/scripts/docker-compose.yml
+> ```
 
 ### Create the FUSE pre-init script
 
@@ -1814,9 +1859,17 @@ curl -I http://127.0.0.1:9999/dav
 # Should return HTTP/1.1 401 Unauthorized (or 200 OK) — both mean Zurg is alive.
 # A timeout or 'Connection refused' means Zurg is not running or port 9999 is blocked.
 
-# Check rclone mounted the folder:
+# Verify the FUSE mount is active (not just the local empty pre-created folders):
+mountpoint -q /mnt/tank/realdebrid && echo 'Mounted OK' || echo 'NOT mounted'
+
+# Check the marker file was written:
+ls /mnt/apps/scripts/.rd-mounted
+
+# Browse the mount contents (shows Real-Debrid content via Zurg):
 ls /mnt/tank/realdebrid
-# Should show movie and TV folder names from your Real-Debrid library
+# Should show movies/ and tv/ directories with content from your Real-Debrid account.
+# Note: these directories exist even when NOT mounted (created in Part 4).
+# Use mountpoint -q above to confirm the FUSE mount is actually active.
 ```
 
 > [!NOTE]
@@ -2006,7 +2059,7 @@ The boot SSD only holds the TrueNAS OS. Your `tank` and `apps` pools and all dat
 4. Re-do **Part 8 → Schedule All Scripts** to register the cron jobs.
 5. Re-do **Part 7 → Create Snapshot Tasks**.
 6. Re-do **Part 6 → Step 6.3 (Install via YAML)** to redeploy `media-stack`. The compose file is already on the imported `apps` pool at `/mnt/apps/scripts/`.
-7. For Tailscale: the state under `/mnt/apps/appdata/tailscale` may carry over — try connecting first. If it does not work, generate a new auth key from [tailscale.com/admin](https://tailscale.com/admin).
+7. For Tailscale: the state under `/mnt/apps/appdata/tailscale` may carry over — try connecting first. If it does not work, generate a new auth key from [[tailscale.com/admin](https://tailscale.com/admin)](https://tailscale.com/admin).
 
 ## If an App Update Breaks Something
 
@@ -2042,7 +2095,7 @@ Always check **TrueNAS Apps → Installed → media-stack** first. Use the conta
 | Seerr cannot reach Sonarr/Radarr | Both Sonarr and Radarr are on `request-net` (same as Seerr) and Prowlarr is on `download-net` + `request-net`. If still failing, verify the `networks:` section of each service in `docker-compose.yml`. |
 | rclone mount is empty after Part 13 | `curl -I http://127.0.0.1:9999/dav` — should return 401 or 200. If it times out, Zurg is not running. If Zurg is fine but rclone is empty, confirm `rclone.conf` uses `url = http://127.0.0.1:9999/dav` (not `http://localhost:9999/dav` — Tailscale can intercept localhost; not `http://zurg:9999/dav` — container names do not resolve from host scripts). |
 | Jellyfin sees empty Real-Debrid folder | Check the marker: `ls /mnt/apps/scripts/.rd-mounted` — if missing, `rclone-mount.sh` did not complete. Also check that `:ro,shared` is on the `/media/realdebrid` volume in the compose — without `shared`, rclone mounts made after the container starts are invisible to Jellyfin. |
-| Zurg works but arr apps cannot reach it | If you moved Zurg to a separate Compose project, attach it to the same `download-net` network. The host-side rclone uses `localhost:9999` and is unaffected. |
+| Zurg works but arr apps cannot reach it | If you moved Zurg to a separate Compose project, attach it to the same `download-net` network. The host-side rclone uses `127.0.0.1:9999` and is unaffected. |
 | Permission error starting any app | Re-run permissions from Part 4. Remember `immich-db` needs `chown 999:999`. |
 | Disk space filling up | `du -sh /mnt/tank/data/media/*` — run `bash /mnt/apps/scripts/cleanup-downloads.sh` — clear Jellyfin transcode: `rm -rf /mnt/apps/transcode/jellyfin/*` |
 | Tailscale remote access fails | Check auth key in `config.env`. `docker logs tailscale`. Check `tailscale.com/admin` shows the NAS as connected. |
@@ -2089,6 +2142,9 @@ docker restart jellyfin
 | Tailscale auth key | `TS_AUTHKEY="tskey-auth-k..."` |
 | Cleanup grace period | `INCOMPLETE_DAYS="14"` — days before stale incomplete downloads are deleted |
 | Enable Real-Debrid wait | `WAIT_FOR_RD="1"` — set this after Part 13 is complete |
+| Navidrome transcode cache | `ND_TRANSCODINGCACHESIZE="2GB"` — increase if many concurrent mobile users |
+| Immich version (pinned) | `IMMICH_VERSION=release` — change to e.g. `v1.135.3` to pin both server and ML to the same stable version |
+| Immich ML acceleration | `IMMICH_MACHINE_LEARNING_GPU_ACCELERATION=openvino` — leave as openvino for Intel Arc |
 
 ---
 
@@ -2149,6 +2205,7 @@ docker restart jellyfin
 - [ ] `/dev/dri` confirmed present: `ls /dev/dri` shows `card0  renderD128`
 - [ ] `config.env` created and all values filled in (RENDER_GID not blank)
 - [ ] `docker-compose.yml` created
+- [ ] Placeholder `jellyfin-wait-for-rd.sh` created before deploy (see warning in Step 6.3)
 - [ ] Stack deployed via TrueNAS Apps → Install via YAML
 - [ ] All containers show Running in TrueNAS Apps
 - [ ] Tailscale authenticated, IP written down, MagicDNS enabled
