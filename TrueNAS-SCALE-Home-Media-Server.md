@@ -1,4 +1,4 @@
-# TrueNAS SCALE Home Media Server — Beta
+# TrueNAS SCALE Home Media Server — Complete Guide **Beta**
 
 **Version: Beta** · Real-Debrid · ZFS · Tailscale · Self-Healing · Remote Access
 
@@ -816,6 +816,21 @@ services:
 
 ## Step 6.3 — Deploy via TrueNAS Apps UI
 
+> [!WARNING]
+> **Create the wait script placeholder before deploying.** The compose mounts `/mnt/apps/scripts/jellyfin-wait-for-rd.sh` into Jellyfin. If this file does not exist when Docker starts, Docker creates a **directory** at that path inside the container instead of a file — and Jellyfin crashes before it starts.
+>
+> Create the placeholder now (it simply exits immediately — the real logic is added in Part 13):
+> ```bash
+> cat > /mnt/apps/scripts/jellyfin-wait-for-rd.sh << 'PLACEHOLDER'
+> #!/usr/bin/with-contenv bash
+> # Placeholder — replaced with Real-Debrid wait logic in Part 13.
+> # When WAIT_FOR_RD=0 (the default), this script exits immediately.
+> exit 0
+> PLACEHOLDER
+> chmod 755 /mnt/apps/scripts/jellyfin-wait-for-rd.sh
+> chown root:root /mnt/apps/scripts/jellyfin-wait-for-rd.sh
+> ```
+
 > [!NOTE]
 > Do not use `docker compose up -d` as the normal way to run the stack. TrueNAS should own app deployment so it can manage updates and restarts.
 
@@ -1331,7 +1346,7 @@ docker exec jellyfin ls -l /dev/dri
 # fail. Update RENDER_GID in config.env and redeploy the stack.
 ```
 6. Install the Playback Reporting plugin: **Administration Dashboard → Plugins → Catalog** → search "Playback Reporting" → Install → restart Jellyfin.
-6. Schedule internal tasks for quiet hours: **Administration Dashboard → Scheduled Tasks** → find Database Optimization, Library Refresh, and Metadata tasks → set them around 5:15 AM.
+7. Schedule internal tasks for quiet hours: **Administration Dashboard → Scheduled Tasks** → find Database Optimization, Library Refresh, and Metadata tasks → set them around 5:15 AM.
 
 ## 9.8 — Navidrome
 
@@ -1617,11 +1632,13 @@ directories:
     only_show_the_biggest_file: true
     filters:
       - regex: /.*/
-  shows:
+  tv:
     group_order: 20
     group: media
     filters:
       - has_episodes: true
+  # Key name 'tv' becomes the folder name in the rclone mount:
+  # /mnt/tank/realdebrid/tv/ — matching all other guide path references.
 ```
 
 ## Step 13.2 — Create the rclone Config
@@ -1646,6 +1663,13 @@ vendor = other
 > rclone runs as a script on the TrueNAS host, not inside Docker. `localhost` works in most cases but can be intercepted by Tailscale when MagicDNS or exit node features are active. `127.0.0.1` always resolves directly to the loopback interface and is unaffected by Tailscale. Zurg publishes port 9999 to the host via `ports: ["9999:9999"]` in the compose — both `localhost` and `127.0.0.1` resolve to that port, but `127.0.0.1` is more reliable.
 >
 > `http://zurg:9999/dav` fails because the host cannot resolve Docker container names.
+>
+> **If `127.0.0.1:9999` still times out:** run `curl -I http://127.0.0.1:9999/dav` in TrueNAS Shell. If it times out even after Zurg is running, find the actual Docker bridge IP:
+> ```bash
+> docker inspect zurg --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'
+> # Example output: 172.31.10.2
+> ```
+> Use that IP in `rclone.conf` instead of `127.0.0.1`. This is a fallback for unusual network configurations — `127.0.0.1` works for the vast majority of setups.
 
 ## Step 13.3 — Enable Zurg in the Compose and Create the Mount
 
@@ -1700,10 +1724,12 @@ if ! command -v rclone >/dev/null 2>&1; then
   exit 1
 fi
 
-sleep 20  # Give TrueNAS networking, FUSE, and the Zurg container time to settle.
+sleep 30  # Give TrueNAS networking, FUSE, and the Zurg container time to settle.
           # TrueNAS starts Post-Init scripts and Docker containers concurrently.
-          # 20 seconds gives Zurg enough time to start and begin serving WebDAV
-          # before rclone tries to connect to http://127.0.0.1:9999/dav.
+          # 30 seconds gives Zurg enough time to start, pull its WebDAV library
+          # from Real-Debrid, and begin serving before rclone connects.
+          # Use 30 not 10/20 — Zurg's initial Real-Debrid handshake takes longer
+          # on first boot or after a long gap.
 
 mkdir -p /mnt/tank/realdebrid
 
@@ -1965,6 +1991,11 @@ cd / && tar -xzf "$LATEST"
 6. Redeploy `media-stack` from **Apps → Install via YAML** (use the same compose file from `/mnt/apps/scripts/`).
 7. Test apps one by one.
 
+> [!WARNING]
+> **Tailscale identity is included in the backup tarball.** Restoring an older tarball rolls back the Tailscale state (auth tokens and machine identity) to the snapshot point. If the restored state uses an expired token, or if you had already deleted the old machine from the Tailscale admin console, the NAS will lose its Tailscale connection.
+>
+> **If the NAS disappears from your Tailscale device list after a restore:** delete `/mnt/apps/appdata/tailscale/` and redeploy. The container will re-authenticate using the `TS_AUTHKEY` in `config.env` (this is why the key must be Reusable and Non-Expiring).
+
 ## If the Boot SSD Fails
 
 The boot SSD only holds the TrueNAS OS. Your `tank` and `apps` pools and all data are completely unaffected.
@@ -2009,7 +2040,7 @@ Always check **TrueNAS Apps → Installed → media-stack** first. Use the conta
 | qBittorrent paths are wrong | Settings → Downloads: Default Save Path = `/data/downloads/complete`, Incomplete = `/downloads/incomplete`, categories as set in 9.1 |
 | Sonarr/Radarr cannot reach qBittorrent | Check hostname is `qbittorrent` (container name), not the NAS IP |
 | Seerr cannot reach Sonarr/Radarr | Both Sonarr and Radarr are on `request-net` (same as Seerr) and Prowlarr is on `download-net` + `request-net`. If still failing, verify the `networks:` section of each service in `docker-compose.yml`. |
-| rclone mount is empty after Part 13 | `curl http://localhost:9999` — should show HTML file listing. If not, Zurg failed to start. If Zurg is fine but rclone is empty, confirm `rclone.conf` uses `url = http://127.0.0.1:9999/dav` (not `http://localhost:9999/dav` — Tailscale can intercept localhost; not `http://zurg:9999/dav` — container names do not resolve from host scripts). |
+| rclone mount is empty after Part 13 | `curl -I http://127.0.0.1:9999/dav` — should return 401 or 200. If it times out, Zurg is not running. If Zurg is fine but rclone is empty, confirm `rclone.conf` uses `url = http://127.0.0.1:9999/dav` (not `http://localhost:9999/dav` — Tailscale can intercept localhost; not `http://zurg:9999/dav` — container names do not resolve from host scripts). |
 | Jellyfin sees empty Real-Debrid folder | Check the marker: `ls /mnt/apps/scripts/.rd-mounted` — if missing, `rclone-mount.sh` did not complete. Also check that `:ro,shared` is on the `/media/realdebrid` volume in the compose — without `shared`, rclone mounts made after the container starts are invisible to Jellyfin. |
 | Zurg works but arr apps cannot reach it | If you moved Zurg to a separate Compose project, attach it to the same `download-net` network. The host-side rclone uses `localhost:9999` and is unaffected. |
 | Permission error starting any app | Re-run permissions from Part 4. Remember `immich-db` needs `chown 999:999`. |
@@ -2167,4 +2198,4 @@ docker restart jellyfin
 | **Version** | Final Edition |
 | **Base architecture** | v13 (hardlink-optimised `tank/data`, TrueNAS UI snapshots, rclone Post Init, RENDER_GID, Docker log limits, explicit subnets, Install via YAML) |
 | **Hardware** | Intel Core Ultra 5 225 · Netanya, Israel |
-| **Key fixes** | FUSE `:ro,shared` · Marker-only wait script · `docker inspect` health · `rclone` existence check · `127.0.0.1` in rclone.conf · ZFS recordsize=16k · ND_TRANSCODINGCACHESIZE · RENDER_GID drift validation · Tailscale identity reset warning · exec=off clarified · sleep 20 for Zurg startup · force_probe persists via TrueNAS UI |
+| **Key fixes** | FUSE `:ro,shared` · Marker-only wait script · `docker inspect` health · `rclone` existence check · `127.0.0.1` in rclone.conf · ZFS recordsize=16k · ND_TRANSCODINGCACHESIZE · RENDER_GID drift validation · Tailscale identity reset warning · exec=off clarified · sleep 30 for Zurg startup · placeholder wait script at first deploy · Zurg tv: key matches all path refs · force_probe persists via TrueNAS UI |
